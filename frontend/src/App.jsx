@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import ProductList from './components/ProductList.jsx';
-import { fetchProducts } from './api.js';
+//import { fetchProducts } from './api.js';
+import ProductForm from "./components/ProductForm.jsx";
+import { createProduct, deleteProduct, fetchProducts, updateProduct } from "./api.js";
 import './App.css';
 
 function getInitialTheme() {
@@ -40,18 +42,34 @@ export default function App() {
         };
     }, []);
 
-    function handleToggleStock(id) {
-        setProducts((prevProducts) =>
-            prevProducts.map((product) =>
-                product.id === id ? { ...product, inStock: !product.inStock } : product
-            )
-        );
+    async function handleAdd(newProduct) {
+        const created = await createProduct(newProduct);
+        setProducts((prev) => [...prev, created]);
     }
 
-    function handleDeleteProduct(id) {
-        setProducts((prevProducts) =>
-            prevProducts.filter((product) => product.id !== id)
-        );
+    async function handleToggleStock(id) {
+        const product = products.find((p) => p.id === id);
+        if (!product) return;
+
+        try {
+            const updated = await updateProduct(id, { inStock: !product.inStock });
+            setProducts((prevProducts) =>
+                prevProducts.map((p) => (p.id === id ? updated : p))
+            );
+        } catch (err) {
+            setError(err.message);
+        }
+    }
+
+    async function handleDeleteProduct(id) {
+        try {
+            await deleteProduct(id);
+            setProducts((prevProducts) =>
+                prevProducts.filter((p) => p.id !== id)
+            );
+        } catch (err) {
+            setError(err.message);
+        }
     }
 
     function handleToggleTheme() {
@@ -101,7 +119,13 @@ export default function App() {
                     </p>
                 </section>
 
-                {/* Product collection */}
+                {/* Panoul stânga: Formular */}
+                <section className="panel">
+                    <h2>Add product</h2>
+                    <ProductForm onAdd={handleAdd} />
+                </section>
+
+                {/* Panoul dreapta: Colecția de produse */}
                 <section className="collection-section">
                     <div className="collection-heading">
                         <h2>My products</h2>
@@ -110,15 +134,19 @@ export default function App() {
                         </span>
                     </div>
 
-                    {loading && <p className="info">Se încarcă produsele cosmetice...</p>}
-
-                    {error && (
-                        <p className="error">
-                            Nu am putut încărca datele: {error}. Rulează <code>npm run api</code>?
+                    {loading && (
+                        <p className="info" data-testid="loading">
+                            Loading cosmetic products...
                         </p>
                     )}
 
-                    {!loading && !error && (
+                    {error && (
+                        <p className="error" data-testid="error">
+                            Could not sync with server: {error}. Is <code>npm run api</code> running?
+                        </p>
+                    )}
+
+                    {!loading && (
                         <ProductList
                             products={products}
                             onToggleStock={handleToggleStock}

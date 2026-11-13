@@ -1,0 +1,9 @@
+{
+  "resource": "products",
+  "title": "productName",
+  "done": "inStock",
+  "sample": {
+    "category": "Skincare",
+    "targetArea": "Face"
+  }
+}

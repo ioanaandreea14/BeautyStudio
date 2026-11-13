@@ -3,7 +3,11 @@ import ProductCard from './ProductCard.jsx';
 
 export default function ProductList({ products, onToggleStock, onDeleteProduct }) {
     if (!products || products.length === 0) {
-        return <p className="empty">No cosmetic products found in your studio.</p>;
+        return (
+            <p className="empty" data-testid="empty">
+                No cosmetic products found in your studio.
+            </p>
+        );
     }
 
     return (

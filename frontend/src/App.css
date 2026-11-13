@@ -141,7 +141,10 @@ button {
 
 @media (min-width: 700px) {
     .container {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 2fr;
+    }
+    .welcome-section {
+        grid-column: 1 / -1;
     }
 }
 
@@ -467,4 +470,77 @@ input:focus-visible {
     .product-actions {
         margin-left: auto;
     }
+}
+
+/* ETAPA 7: FORMULAR ȘI PANOU */
+.panel {
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+}
+
+.panel h2 {
+    margin: 0 0 16px;
+    color: var(--text);
+    font: 400 1.4rem Georgia, serif;
+}
+
+.product-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.product-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.product-form input,
+.product-form select {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+}
+
+.product-form input:focus,
+.product-form select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.product-form input[aria-invalid="true"] {
+    border-color: var(--danger);
+}
+
+.product-form button {
+    margin-top: 4px;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.product-form button:hover:not(:disabled) {
+    background: var(--accent-dark);
+}
+
+.product-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
