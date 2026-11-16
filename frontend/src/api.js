@@ -1,7 +1,5 @@
-// Toate cererile HTTP stau aici; componentele nu apelează fetch direct.
 export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
-// Funcție comună: trimite JSON și aruncă eroare dacă răspunsul nu este 2xx
 async function request(path, options = {}) {
     const res = await fetch(`${API_URL}${path}`, {
         ...options,
@@ -21,6 +19,10 @@ async function request(path, options = {}) {
 
 export function fetchProducts() {
     return request("/products");
+}
+
+export function fetchProduct(id) {
+    return request(`/products/${id}`);
 }
 
 export function createProduct(product) {

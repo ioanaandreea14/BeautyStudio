@@ -1,5 +1,6 @@
 import React from 'react';
 import ProductCard from './ProductCard.jsx';
+import styles from './ProductList.module.css';
 
 export default function ProductList({ products, onToggleStock, onDeleteProduct }) {
     if (!products || products.length === 0) {
@@ -11,7 +12,7 @@ export default function ProductList({ products, onToggleStock, onDeleteProduct }
     }
 
     return (
-        <ul className="product-list">
+        <ul className={styles.list}>
             {products.map((product) => (
                 <ProductCard
                     key={product.id}

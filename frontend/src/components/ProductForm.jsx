@@ -1,9 +1,11 @@
 import { useState } from "react";
-
-const CATEGORIES = ["Makeup", "Skincare", "Haircare", "Bodycare"];
-const TARGET_AREAS = ["Face", "Eyes", "Hair", "Body"];
-const PRODUCT_NAME_MIN = 3;
-const PRODUCT_NAME_MAX = 80;
+import {
+    CATEGORIES,
+    PRODUCT_NAME_MAX,
+    PRODUCT_NAME_MIN,
+    TARGET_AREAS,
+} from "../constants.js";
+import styles from "./ProductForm.module.css";
 
 export default function ProductForm({ onAdd }) {
     const [productName, setProductName] = useState("");
@@ -55,7 +57,7 @@ export default function ProductForm({ onAdd }) {
 
     return (
         <form
-            className="product-form"
+            className={styles.form}
             onSubmit={handleSubmit}
             noValidate
             data-testid="form"

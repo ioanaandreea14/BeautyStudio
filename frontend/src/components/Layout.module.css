@@ -1,0 +1,122 @@
+.app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    min-height: 72px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent-dark);
+    font: 600 1.4rem Georgia, serif;
+    text-decoration: none;
+}
+
+.brandIcon {
+    color: var(--accent);
+    font-size: 1.6rem;
+}
+
+.headerRight {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.link {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 20px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.link:hover {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+}
+
+.active {
+    background: var(--accent);
+    color: #ffffff;
+}
+
+.active:hover {
+    background: var(--accent-dark);
+    color: #ffffff;
+}
+
+.themeToggle {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--accent-dark);
+    font-size: 1.1rem;
+    transition: background .2s;
+}
+
+.themeToggle:hover {
+    background: var(--accent-soft);
+}
+
+.main {
+    flex: 1;
+    width: 100%;
+    max-width: 1000px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+.footer {
+    text-align: center;
+    padding: 10px 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+    background: var(--card);
+    margin-top: 40px;
+}
+
+@media (max-width: 600px) {
+    .header {
+        padding: 0 18px;
+    }
+
+    .brand {
+        font-size: 1.15rem;
+    }
+
+    .headerRight {
+        gap: 10px;
+    }
+
+    .link {
+        padding: 5px 10px;
+        font-size: 0.82rem;
+    }
+
+    .main {
+        padding: 0 17px;
+    }
+}

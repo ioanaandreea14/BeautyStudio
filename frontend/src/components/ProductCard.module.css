@@ -1,0 +1,147 @@
+.card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 82px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: border-color .2s, background .2s;
+}
+
+.card:hover {
+    border-color: var(--accent);
+}
+
+.outOfStock {
+    background: var(--accent-soft);
+}
+
+.main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+.main input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.info {
+    flex: 1;
+    min-width: 0;
+}
+
+.title {
+    display: inline-block;
+    margin: 0 0 4px;
+    color: var(--text);
+    font-size: .95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color .2s;
+}
+
+.title:hover {
+    color: var(--accent-dark);
+    text-decoration: underline;
+}
+
+.outOfStock .title {
+    color: var(--muted);
+    text-decoration: line-through;
+}
+
+.details {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: .78rem;
+}
+
+.category {
+    color: var(--accent-dark);
+    font-weight: 600;
+}
+
+.separator {
+    color: var(--accent);
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: 100px 30px;
+    align-items: center;
+    justify-content: end;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.stockStatus {
+    text-align: right;
+    font-size: .76rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.available {
+    color: var(--success);
+}
+
+.unavailable {
+    color: var(--danger);
+}
+
+.deleteButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.deleteButton:hover {
+    background: var(--accent-soft);
+    color: var(--danger);
+}
+
+@media (max-width: 600px) {
+    .card {
+        gap: 10px;
+        padding: 13px 11px;
+    }
+
+    .actions {
+        gap: 8px;
+    }
+
+    .stockStatus {
+        font-size: .68rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .card {
+        flex-wrap: wrap;
+    }
+
+    .actions {
+        margin-left: auto;
+    }
+}
