@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-    CATEGORIES,
     PRODUCT_NAME_MAX,
     PRODUCT_NAME_MIN,
     ROUTINE_SLOTS,
@@ -9,12 +8,30 @@ import {
 } from "../constants.js";
 import styles from "./ProductForm.module.css";
 
-export default function ProductForm({ onAdd }) {
-    const [productName, setProductName] = useState("");
-    const [category, setCategory] = useState("Makeup");
-    const [targetArea, setTargetArea] = useState("Face");
-    const [routineSlot, setRoutineSlot] = useState("None");
-    const [isWishlist, setIsWishlist] = useState(false);
+const EMPTY_PRODUCT = {
+    productName: "",
+    category_id: null,
+    targetArea: "Face",
+    routineSlot: "None",
+    isWishlist: false,
+    inStock: true,
+};
+
+// Folosit atât la adăugare (ProductsPage), cât și la editare (ProductDetailPage).
+export default function ProductForm({
+                                        categories = [],
+                                        initial = EMPTY_PRODUCT,
+                                        onSubmit,
+                                        submitLabel = "Add product",
+                                        resetAfterSave = true,
+                                        showStockToggle = false,
+                                    }) {
+    const [productName, setProductName] = useState(initial.productName ?? "");
+    const [categoryId, setCategoryId] = useState(initial.category_id ?? null);
+    const [targetArea, setTargetArea] = useState(initial.targetArea ?? "Face");
+    const [routineSlot, setRoutineSlot] = useState(initial.routineSlot ?? "None");
+    const [isWishlist, setIsWishlist] = useState(Boolean(initial.isWishlist));
+    const [inStock, setInStock] = useState(initial.inStock ?? true);
     const [eroare, setEroare] = useState("");
     const [trimite, setTrimite] = useState(false);
 
@@ -42,20 +59,25 @@ export default function ProductForm({ onAdd }) {
         setTrimite(true);
 
         try {
-            await onAdd({
+            const computedInStock = showStockToggle ? inStock : !isWishlist;
+
+            await onSubmit({
                 productName: productName.trim(),
-                category,
+                category_id: categoryId,
                 targetArea,
                 routineSlot,
                 isWishlist,
-                inStock: !isWishlist,
-                user: "Ioana",
+                inStock: computedInStock,
             });
-            setProductName("");
-            setCategory("Makeup");
-            setTargetArea("Face");
-            setRoutineSlot("None");
-            setIsWishlist(false);
+
+            if (resetAfterSave) {
+                setProductName(EMPTY_PRODUCT.productName);
+                setCategoryId(EMPTY_PRODUCT.category_id);
+                setTargetArea(EMPTY_PRODUCT.targetArea);
+                setRoutineSlot(EMPTY_PRODUCT.routineSlot);
+                setIsWishlist(EMPTY_PRODUCT.isWishlist);
+                setInStock(EMPTY_PRODUCT.inStock);
+            }
         } catch (err) {
             setEroare(err.message);
         } finally {
@@ -86,13 +108,16 @@ export default function ProductForm({ onAdd }) {
             <label>
                 Category
                 <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    data-testid="form-category"
+                    value={categoryId ?? ""}
+                    onChange={(e) =>
+                        setCategoryId(e.target.value === "" ? null : Number(e.target.value))
+                    }
+                    data-testid="form-category_id"
                 >
-                    {CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
-                            {c}
+                    <option value="">No category</option>
+                    {categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                            {c.name}
                         </option>
                     ))}
                 </select>
@@ -118,6 +143,7 @@ export default function ProductForm({ onAdd }) {
                 <select
                     value={routineSlot}
                     onChange={(e) => setRoutineSlot(e.target.value)}
+                    data-testid="form-routineSlot"
                 >
                     {ROUTINE_SLOTS.map((slot) => (
                         <option key={slot} value={slot}>
@@ -127,13 +153,30 @@ export default function ProductForm({ onAdd }) {
                 </select>
             </label>
 
+            {showStockToggle && (
+                <label className={styles.checkboxLabel}>
+                    <input
+                        type="checkbox"
+                        checked={inStock}
+                        onChange={(e) => setInStock(e.target.checked)}
+                        data-testid="form-inStock"
+                    />
+                    <span>In stock</span>
+                </label>
+            )}
+
             <label className={styles.checkboxLabel}>
                 <input
                     type="checkbox"
                     checked={isWishlist}
                     onChange={(e) => setIsWishlist(e.target.checked)}
+                    data-testid="form-isWishlist"
                 />
-                <span>Add to Wishlist (not in stock yet)</span>
+                <span>
+                    {showStockToggle
+                        ? "Saved in Wishlist"
+                        : "Add to Wishlist (not in stock yet)"}
+                </span>
             </label>
 
             {eroare && (
@@ -143,7 +186,7 @@ export default function ProductForm({ onAdd }) {
             )}
 
             <button type="submit" disabled={trimite} data-testid="form-submit">
-                {trimite ? "Saving..." : isWishlist ? "Add to wishlist" : "Add product"}
+                {trimite ? "Saving..." : submitLabel}
             </button>
         </form>
     );

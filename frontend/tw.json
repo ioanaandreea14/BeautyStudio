@@ -3,7 +3,8 @@
   "title": "productName",
   "done": "inStock",
   "sample": {
-    "category": "Skincare",
-    "targetArea": "Face"
-  }
+    "targetArea": "Face",
+    "category_id": 2
+  },
+  "categories": "categories"
 }

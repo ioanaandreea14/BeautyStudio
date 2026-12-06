@@ -74,6 +74,13 @@ resets on restart.
 cd backend & npm install & npm run dev # terminal 1, port 3001
 cd frontend & npm ins
 
+## Stage 10: MariaDB and full CRUD
+MariaDB runs in Docker. Data lives in three tables, with foreign keys,
+parameterized queries and a JOIN that brings the category name with every
+task. Editing is done on the detail page.
+cp .env.example .env
+docker compose up -d
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
@@ -84,7 +91,8 @@ cd frontend & npm ins
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 
 ## Stage 1 Checklist

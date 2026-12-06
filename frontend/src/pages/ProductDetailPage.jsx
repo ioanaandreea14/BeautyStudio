@@ -1,23 +1,32 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { fetchProduct, updateProduct } from '../api.js';
-import { ROUTINE_SLOTS, ROUTINE_SLOT_LABELS, TARGET_AREA_LABELS } from '../constants.js';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import ProductForm from '../components/ProductForm.jsx';
+import {
+    deleteProduct,
+    fetchCategories,
+    fetchProduct,
+    updateProduct,
+} from '../api.js';
+import { ROUTINE_SLOT_LABELS, TARGET_AREA_LABELS } from '../constants.js';
 import styles from './ProductDetailPage.module.css';
 
 export default function ProductDetailPage() {
     const { id } = useParams();
+    const navigate = useNavigate();
     const [product, setProduct] = useState(null);
+    const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [saving, setSaving] = useState(false);
+    const [editing, setEditing] = useState(false);
 
     useEffect(() => {
         let ignore = false;
 
-        fetchProduct(id)
-            .then((data) => {
+        Promise.all([fetchProduct(id), fetchCategories()])
+            .then(([productData, categoriesData]) => {
                 if (!ignore) {
-                    setProduct(data);
+                    setProduct(productData);
+                    setCategories(categoriesData);
                     setError(null);
                 }
             })
@@ -37,28 +46,19 @@ export default function ProductDetailPage() {
         };
     }, [id]);
 
-    async function handleRoutineChange(e) {
-        const nextSlot = e.target.value;
-        setSaving(true);
-        try {
-            const updated = await updateProduct(id, { routineSlot: nextSlot });
-            setProduct(updated);
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setSaving(false);
-        }
+    async function handleSave(changes) {
+        const updated = await updateProduct(product.id, changes);
+        setProduct(updated);
+        setEditing(false);
     }
 
-    async function handleWishlistToggle() {
-        setSaving(true);
+    async function handleDelete() {
+        if (!window.confirm(`Delete "${product.productName}"?`)) return;
         try {
-            const updated = await updateProduct(id, { isWishlist: !product.isWishlist });
-            setProduct(updated);
+            await deleteProduct(product.id);
+            navigate("/");
         } catch (err) {
             setError(err.message);
-        } finally {
-            setSaving(false);
         }
     }
 
@@ -70,7 +70,7 @@ export default function ProductDetailPage() {
         );
     }
 
-    if (error) {
+    if (error && !product) {
         return (
             <section className={`panel ${styles.detail}`}>
                 <p className="error" data-testid="error">
@@ -89,63 +89,95 @@ export default function ProductDetailPage() {
                 ← Back to collection
             </Link>
 
-            <h2
-                className={!product.inStock ? styles.outOfStock : undefined}
-                data-testid="detail-title"
-            >
-                {product.productName}
-            </h2>
-
-            <dl className={styles.fields}>
-                <dt>Category</dt>
-                <dd>{product.category}</dd>
-
-                <dt>Target area</dt>
-                <dd>
-                    <span className={`badge badge-${product.targetArea.toLowerCase()}`}>
-                        {TARGET_AREA_LABELS[product.targetArea] || product.targetArea}
-                    </span>
-                </dd>
-
-                <dt>Status</dt>
-                <dd className={product.inStock ? styles.available : styles.unavailable}>
-                    {product.inStock ? "In stock" : "Out of stock"}
-                </dd>
-
-                <dt>Wishlist</dt>
-                <dd>
+            {editing ? (
+                <>
+                    <h2>Edit product</h2>
+                    <ProductForm
+                        categories={categories}
+                        initial={product}
+                        onSubmit={handleSave}
+                        submitLabel="Save changes"
+                        resetAfterSave={false}
+                        showStockToggle
+                    />
                     <button
                         type="button"
-                        className={styles.wishPill}
-                        onClick={handleWishlistToggle}
-                        disabled={saving}
+                        className={styles.cancel}
+                        onClick={() => setEditing(false)}
                     >
-                        {product.isWishlist ? "♥ Saved in Wishlist" : "♡ Add to Wishlist"}
+                        Cancel
                     </button>
-                </dd>
-
-                <dt>Routine slot</dt>
-                <dd>
-                    <select
-                        className={styles.routineSelect}
-                        value={product.routineSlot || "None"}
-                        onChange={handleRoutineChange}
-                        disabled={saving}
+                </>
+            ) : (
+                <>
+                    <h2
+                        className={!product.inStock ? styles.outOfStock : undefined}
+                        data-testid="detail-title"
                     >
-                        {ROUTINE_SLOTS.map((slot) => (
-                            <option key={slot} value={slot}>
-                                {ROUTINE_SLOT_LABELS[slot]}
-                            </option>
-                        ))}
-                    </select>
-                </dd>
+                        {product.productName}
+                    </h2>
 
-                <dt>Owner</dt>
-                <dd>{product.user || "Ioana"}</dd>
+                    <dl className={styles.fields}>
+                        <dt>Category</dt>
+                        <dd>{product.category_name ?? "No category"}</dd>
 
-                <dt>Product ID</dt>
-                <dd>#{product.id}</dd>
-            </dl>
+                        <dt>Target area</dt>
+                        <dd>
+                            <span className={`badge badge-${product.targetArea.toLowerCase()}`}>
+                                {TARGET_AREA_LABELS[product.targetArea] || product.targetArea}
+                            </span>
+                        </dd>
+
+                        <dt>Status</dt>
+                        <dd className={product.inStock ? styles.available : styles.unavailable}>
+                            {product.inStock ? "In stock" : "Out of stock"}
+                        </dd>
+
+                        <dt>Wishlist</dt>
+                        <dd>{product.isWishlist ? "♥ Saved in Wishlist" : "No"}</dd>
+
+                        <dt>Routine slot</dt>
+                        <dd>
+                            {ROUTINE_SLOT_LABELS[product.routineSlot] || product.routineSlot}
+                        </dd>
+
+                        <dt>Owner</dt>
+                        <dd>{product.user || "Ioana"}</dd>
+
+                        {product.created_at && (
+                            <>
+                                <dt>Added on</dt>
+                                <dd>{new Date(product.created_at).toLocaleString("ro-RO")}</dd>
+                            </>
+                        )}
+                    </dl>
+
+                    {error && (
+                        <p className="error" data-testid="error">
+                            {error}
+                        </p>
+                    )}
+
+                    <div className={styles.actions}>
+                        <button
+                            type="button"
+                            className={styles.editBtn}
+                            onClick={() => setEditing(true)}
+                            data-testid="detail-edit"
+                        >
+                            Edit
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.deleteBtn}
+                            onClick={handleDelete}
+                            data-testid="detail-delete"
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </>
+            )}
         </section>
     );
 }

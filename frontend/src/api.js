@@ -14,7 +14,6 @@ async function request(path, options = {}) {
         throw new Error(body.error || `Eroare server: ${res.status}`);
     }
 
-    // 204 No Content nu are corp
     return res.status === 204 ? null : res.json();
 }
 
@@ -24,6 +23,10 @@ export function fetchProducts() {
 
 export function fetchProduct(id) {
     return request(`/products/${id}`);
+}
+
+export function fetchCategories() {
+    return request("/categories");
 }
 
 export function fetchStats() {

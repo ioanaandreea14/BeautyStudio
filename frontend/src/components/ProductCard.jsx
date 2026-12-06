@@ -2,15 +2,20 @@ import { Link } from 'react-router-dom';
 import { ROUTINE_SLOT_LABELS, TARGET_AREA_LABELS } from '../constants.js';
 import styles from './ProductCard.module.css';
 
-export default function ProductCard({ product, onToggleStock, onToggleWishlist, onDeleteProduct }) {
+export default function ProductCard({
+                                        product,
+                                        onToggleStock,
+                                        onToggleWishlist,
+                                        onDeleteProduct,
+                                    }) {
     const hasRoutine = product.routineSlot && product.routineSlot !== "None";
+
     return (
         <li
             className={`${styles.card} ${!product.inStock ? styles.outOfStock : ""}`}
             data-testid="item"
             data-id={product.id}
         >
-            {/* CHECKBOX & PRODUCT INFO */}
             <div className={styles.main}>
                 <input
                     type="checkbox"
@@ -30,11 +35,17 @@ export default function ProductCard({ product, onToggleStock, onToggleWishlist, 
                     </Link>
 
                     <div className={styles.details}>
-                        <span className={styles.category}>{product.category}</span>
-                        <span className={styles.separator}>·</span>
                         <span className={`badge badge-${product.targetArea.toLowerCase()}`}>
                             {TARGET_AREA_LABELS[product.targetArea] || product.targetArea}
                         </span>
+
+                        {product.category_name && (
+                            <>
+                                <span className={styles.separator}>·</span>
+                                <span className={styles.category}>{product.category_name}</span>
+                            </>
+                        )}
+
                         {hasRoutine && (
                             <>
                                 <span className={styles.separator}>·</span>
@@ -47,7 +58,6 @@ export default function ProductCard({ product, onToggleStock, onToggleWishlist, 
                 </div>
             </div>
 
-            {/* ACTIONS */}
             <div className={styles.actions}>
                 {onToggleWishlist && (
                     <button

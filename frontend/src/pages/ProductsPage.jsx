@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react';
 import ProductList from '../components/ProductList.jsx';
 import ProductForm from '../components/ProductForm.jsx';
-import { createProduct, deleteProduct, fetchProducts, updateProduct } from '../api.js';
+import {
+    createProduct,
+    deleteProduct,
+    fetchCategories,
+    fetchProducts,
+    updateProduct,
+} from '../api.js';
 import styles from './ProductsPage.module.css';
 
 export default function ProductsPage() {
     const [products, setProducts] = useState([]);
+    const [categories, setCategories] = useState([]);
     const [filter, setFilter] = useState("all");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -15,9 +22,13 @@ export default function ProductsPage() {
 
         async function load() {
             try {
-                const data = await fetchProducts();
+                const [productsData, categoriesData] = await Promise.all([
+                    fetchProducts(),
+                    fetchCategories(),
+                ]);
                 if (!ignore) {
-                    setProducts(data);
+                    setProducts(productsData);
+                    setCategories(categoriesData);
                 }
             } catch (err) {
                 if (!ignore) {
@@ -39,7 +50,7 @@ export default function ProductsPage() {
 
     async function handleAdd(newProduct) {
         const created = await createProduct(newProduct);
-        setProducts((prev) => [...prev, created]);
+        setProducts((prev) => [created, ...prev]);
     }
 
     async function handleToggleStock(id) {
@@ -89,7 +100,9 @@ export default function ProductsPage() {
 
     const inStockCount = products.filter((product) => product.inStock).length;
     const wishlistCount = products.filter((product) => product.isWishlist).length;
-    const restockCount = products.filter((product) => !product.inStock && !product.isWishlist).length;
+    const restockCount = products.filter(
+        (product) => !product.inStock && !product.isWishlist
+    ).length;
 
     const filteredProducts = products.filter((product) => {
         if (filter === "inStock") return product.inStock;
@@ -98,10 +111,8 @@ export default function ProductsPage() {
         return true;
     });
 
-
     return (
         <div className={styles.grid}>
-            {/* Page heading */}
             <section className={styles.welcomeSection}>
                 <p className={styles.welcomeLabel}>YOUR PERSONAL BEAUTY SPACE</p>
                 <h1>My beauty collection</h1>
@@ -110,19 +121,17 @@ export default function ProductsPage() {
                 </p>
             </section>
 
-            {/* Panoul stânga: Formular */}
             <section className="panel">
                 <h2>Add product</h2>
-                <ProductForm onAdd={handleAdd} />
+                <ProductForm categories={categories} onSubmit={handleAdd} />
             </section>
 
-            {/* Panoul dreapta: Colecția de produse */}
             <section className={styles.collectionSection}>
                 <div className={styles.collectionHeading}>
                     <div>
                         <h2>My products</h2>
                         <p className={styles.summary}>
-                            {products.length} products · {inStockCount} in stock
+                            {products.length} products · {inStockCount} in stock · {wishlistCount} wishlist
                         </p>
                     </div>
                     <span className={styles.collectionCount}>
@@ -169,7 +178,7 @@ export default function ProductsPage() {
 
                 {error && (
                     <p className="error" data-testid="error">
-                        Could not sync with server: {error}. Is <code>npm run api</code> running?
+                        Could not sync with server: {error}. Is the backend server running on port 3001?
                     </p>
                 )}
 

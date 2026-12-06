@@ -1,99 +1,95 @@
 import { Router } from "express";
-import { CATEGORIES, TARGET_AREAS, parseId, valideazaProduct } from "../validation.js";
+import { pool } from "../db.js";
+import { TARGET_AREAS, parseId, valideazaProduct } from "../validation.js";
 
 const router = Router();
 
-// Etapa 9: datele stau în memorie și se pierd la repornire (Etapa 10 le mută în MariaDB)
-let products = [
-    {
-        id: 1,
-        productName: "MAC Glow Play Blush",
-        inStock: true,
-        isWishlist: false,
-        targetArea: "Face",
-        category: "Makeup",
-        user: "Ioana",
-    },
-    {
-        id: 2,
-        productName: "NYX Ultimate Shadow Palette",
-        inStock: false,
-        isWishlist: false,
-        targetArea: "Eyes",
-        category: "Makeup",
-        user: "Ioana",
-    },
-    {
-        id: 3,
-        productName: "Kerastase Nutritive Mask",
-        inStock: true,
-        isWishlist: false,
-        targetArea: "Hair",
-        category: "Haircare",
-        user: "Ioana",
-    },
-    {
-        id: 4,
-        productName: "CeraVe Foaming Cleanser",
-        inStock: true,
-        isWishlist: false,
-        targetArea: "Face",
-        category: "Skincare",
-        user: "Ioana",
-    },
-    {
-        id: 5,
-        productName: "Sol de Janeiro Body Lotion",
-        inStock: false,
-        isWishlist: true,
-        targetArea: "Body",
-        category: "Bodycare",
-        user: "Ioana",
-    },
-    {
-        id: 6,
-        productName: "Laneige Lip Sleeping Mask",
-        inStock: true,
-        isWishlist: false,
-        targetArea: "Face",
-        category: "Makeup",
-        user: "Ioana",
-    },
-];
+// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
+const DEMO_USER_ID = 1;
 
-let nextId = 7;
+// LEFT JOIN cu categories și users pentru a aduce numele categoriei și al utilizatorului
+const SELECT_PRODUCT = `
+  SELECT
+    p.id,
+    p.product_name AS productName,
+    p.in_stock AS inStock,
+    p.is_wishlist AS isWishlist,
+    p.routine_slot AS routineSlot,
+    p.target_area AS targetArea,
+    p.category_id,
+    c.name AS category_name,
+    u.nume AS user,
+    p.created_at
+  FROM products p
+  LEFT JOIN categories c ON c.id = p.category_id
+  LEFT JOIN users u ON u.id = p.user_id
+`;
 
-// Validează :id și găsește elementul, sau răspunde cu 400 / 404
-function gasesteIndex(req, res) {
+// MariaDB întoarce BOOLEAN ca 0 sau 1
+function mapProduct(row) {
+    return {
+        ...row,
+        inStock: Boolean(row.inStock),
+        isWishlist: Boolean(row.isWishlist),
+    };
+}
+
+async function getProduct(id, userId) {
+    const [rows] = await pool.query(
+        `${SELECT_PRODUCT} WHERE p.id = ? AND p.user_id = ?`,
+        [id, userId]
+    );
+    return rows.length ? mapProduct(rows[0]) : null;
+}
+
+async function loadProduct(req, res) {
     const id = parseId(req.params.id);
     if (!id) {
         res.status(400).json({ error: "Id invalid" });
-        return -1;
+        return null;
     }
 
-    const index = products.findIndex((p) => p.id === id);
-    if (index === -1) {
+    const product = await getProduct(id, DEMO_USER_ID);
+    if (!product) {
         res.status(404).json({ error: "Produsul nu există" });
-        return -1;
+        return null;
     }
 
-    return index;
+    return product;
 }
 
-router.get("/stats", (req, res) => {
+// GET /products/stats
+router.get("/stats", async (req, res) => {
+    const [rows] = await pool.query(
+        `${SELECT_PRODUCT} WHERE p.user_id = ? ORDER BY p.created_at DESC, p.id DESC`,
+        [DEMO_USER_ID]
+    );
+    const products = rows.map(mapProduct);
+
+    const [catRows] = await pool.query("SELECT id, name FROM categories ORDER BY id ASC");
+
     const total = products.length;
     const inStock = products.filter((p) => p.inStock).length;
     const outOfStock = total - inStock;
-    const wishlist = products.filter((p) => Boolean(p.isWishlist)).length;
+    const wishlist = products.filter((p) => p.isWishlist).length;
 
-    const byCategory = CATEGORIES.map((category) => {
-        const count = products.filter((p) => p.category === category).length;
+    const byCategory = catRows.map((cat) => {
+        const count = products.filter((p) => p.category_id === cat.id).length;
         return {
-            category,
+            category: cat.name,
             count,
             percentage: total > 0 ? Math.round((count / total) * 100) : 0,
         };
     });
+
+    const uncategorizedCount = products.filter((p) => p.category_id === null).length;
+    if (uncategorizedCount > 0) {
+        byCategory.push({
+            category: "Uncategorized",
+            count: uncategorizedCount,
+            percentage: total > 0 ? Math.round((uncategorizedCount / total) * 100) : 0,
+        });
+    }
 
     const byTargetArea = TARGET_AREAS.map((targetArea) => {
         const count = products.filter((p) => p.targetArea === targetArea).length;
@@ -131,51 +127,80 @@ router.get("/stats", (req, res) => {
         missingFromRoutine,
     });
 });
+
 // GET /products
-router.get("/", (req, res) => {
-    res.json(products);
+router.get("/", async (req, res) => {
+    const [rows] = await pool.query(
+        `${SELECT_PRODUCT} WHERE p.user_id = ? ORDER BY p.in_stock DESC, p.created_at DESC, p.id DESC`,
+        [DEMO_USER_ID]
+    );
+    res.json(rows.map(mapProduct));
 });
 
 // GET /products/:id
-router.get("/:id", (req, res) => {
-    const index = gasesteIndex(req, res);
-    if (index === -1) return;
-
-    res.json(products[index]);
+router.get("/:id", async (req, res) => {
+    const product = await loadProduct(req, res);
+    if (product) res.json(product);
 });
 
 // POST /products
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
     const { erori, date } = valideazaProduct(req.body ?? {});
     if (erori.length > 0) {
         return res.status(400).json({ error: erori.join("; ") });
     }
 
-    const product = { id: nextId++, ...date };
-    products.push(product);
-    res.status(201).json(product);
+    const [result] = await pool.query(
+        `INSERT INTO products (user_id, category_id, product_name, in_stock, is_wishlist, routine_slot, target_area)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+            DEMO_USER_ID,
+            date.category_id,
+            date.product_name,
+            date.in_stock,
+            date.is_wishlist,
+            date.routine_slot,
+            date.target_area,
+        ]
+    );
+
+    res.status(201).json(await getProduct(result.insertId, DEMO_USER_ID));
 });
 
 // PATCH /products/:id (modificare parțială)
-router.patch("/:id", (req, res) => {
-    const index = gasesteIndex(req, res);
-    if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+    const product = await loadProduct(req, res);
+    if (!product) return;
 
     const { erori, date } = valideazaProduct(req.body ?? {}, { partial: true });
     if (erori.length > 0) {
         return res.status(400).json({ error: erori.join("; ") });
     }
 
-    products[index] = { ...products[index], ...date };
-    res.json(products[index]);
+    const coloane = Object.keys(date);
+    if (coloane.length === 0) {
+        return res.status(400).json({ error: "Nimic de actualizat" });
+    }
+
+    const set = coloane.map((col) => `${col} = ?`).join(", ");
+    await pool.query(
+        `UPDATE products SET ${set} WHERE id = ? AND user_id = ?`,
+        [...coloane.map((col) => date[col]), product.id, DEMO_USER_ID]
+    );
+
+    res.json(await getProduct(product.id, DEMO_USER_ID));
 });
 
 // DELETE /products/:id
-router.delete("/:id", (req, res) => {
-    const index = gasesteIndex(req, res);
-    if (index === -1) return;
+router.delete("/:id", async (req, res) => {
+    const product = await loadProduct(req, res);
+    if (!product) return;
 
-    products.splice(index, 1);
+    await pool.query("DELETE FROM products WHERE id = ? AND user_id = ?", [
+        product.id,
+        DEMO_USER_ID,
+    ]);
+
     res.status(204).end();
 });
 

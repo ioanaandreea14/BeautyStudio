@@ -1,5 +1,3 @@
-// Validare pe server: datele de la client nu sunt niciodată de încredere.
-export const CATEGORIES = ["Makeup", "Skincare", "Haircare", "Bodycare"];
 export const TARGET_AREAS = ["Face", "Eyes", "Hair", "Body"];
 export const ROUTINE_SLOTS = ["None", "AM", "PM", "Both", "Weekly"];
 
@@ -19,16 +17,7 @@ export function valideazaProduct(body, { partial = false } = {}) {
         } else if (body.productName.trim().length > PRODUCT_NAME_MAX) {
             erori.push(`productName are maximum ${PRODUCT_NAME_MAX} de caractere`);
         } else {
-            date.productName = body.productName.trim();
-        }
-    }
-
-    if (!partial || body.category !== undefined) {
-        const category = body.category ?? "Skincare";
-        if (!CATEGORIES.includes(category)) {
-            erori.push(`category trebuie să fie una din: ${CATEGORIES.join(", ")}`);
-        } else {
-            date.category = category;
+            date.product_name = body.productName.trim();
         }
     }
 
@@ -37,7 +26,7 @@ export function valideazaProduct(body, { partial = false } = {}) {
         if (!TARGET_AREAS.includes(targetArea)) {
             erori.push(`targetArea trebuie să fie una din: ${TARGET_AREAS.join(", ")}`);
         } else {
-            date.targetArea = targetArea;
+            date.target_area = targetArea;
         }
     }
 
@@ -45,48 +34,45 @@ export function valideazaProduct(body, { partial = false } = {}) {
         if (typeof body.inStock !== "boolean") {
             erori.push("inStock trebuie să fie true sau false");
         } else {
-            date.inStock = body.inStock;
+            date.in_stock = body.inStock;
         }
     } else if (!partial) {
-        date.inStock = true;
+        date.in_stock = true;
     }
 
     if (body.isWishlist !== undefined) {
         if (typeof body.isWishlist !== "boolean") {
             erori.push("isWishlist trebuie să fie true sau false");
         } else {
-            date.isWishlist = body.isWishlist;
+            date.is_wishlist = body.isWishlist;
         }
     } else if (!partial) {
-        date.isWishlist = false;
+        date.is_wishlist = false;
     }
 
     if (body.routineSlot !== undefined) {
         if (!ROUTINE_SLOTS.includes(body.routineSlot)) {
             erori.push(`routineSlot trebuie să fie una din: ${ROUTINE_SLOTS.join(", ")}`);
         } else {
-            date.routineSlot = body.routineSlot;
+            date.routine_slot = body.routineSlot;
         }
     } else if (!partial) {
-        date.routineSlot = "None";
+        date.routine_slot = "None";
     }
 
-    if (body.user !== undefined) {
-        if (typeof body.user !== "string" || body.user.trim() === "") {
-            erori.push("user trebuie să fie un text nevid");
-        } else if (body.user.trim().length > 50) {
-            erori.push("user are maximum 50 de caractere");
+    // null sau lipsă înseamnă fără categorie
+    if (!partial || body.category_id !== undefined) {
+        const c = body.category_id ?? null;
+        if (c !== null && (!Number.isInteger(c) || c <= 0)) {
+            erori.push("category_id trebuie să fie un id valid sau null");
         } else {
-            date.user = body.user.trim();
+            date.category_id = c;
         }
-    } else if (!partial) {
-        date.user = "Ioana";
     }
 
     return { erori, date };
 }
 
-// Id-urile din adresă vin ca text; se acceptă doar numere întregi pozitive
 export function parseId(value) {
     const id = Number(value);
     return Number.isInteger(id) && id > 0 ? id : null;

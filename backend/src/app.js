@@ -1,13 +1,11 @@
 import express from "express";
 import cors from "cors";
 import productsRouter from "./routes/products.js";
+import categoriesRouter from "./routes/categories.js";
 
 const app = express();
 
-// CORS: permite cererile din frontend (:5173) către backend (:3001)
 app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173" }));
-
-// Transformă corpul JSON al cererii în req.body
 app.use(express.json());
 
 app.get("/health", (req, res) => {
@@ -15,14 +13,18 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/products", productsRouter);
+app.use("/categories", categoriesRouter);
 
-// Rută necunoscută
 app.use((req, res) => {
     res.status(404).json({ error: "Ruta nu există" });
 });
 
-// Tratare centralizată a erorilor
 app.use((err, req, res, next) => {
+    // Cheie străină invalidă (ex: category_id inexistent)
+    if (err.code === "ER_NO_REFERENCED_ROW_2") {
+        return res.status(400).json({ error: "Categoria nu există" });
+    }
+
     console.error(err);
     const status = err.status || 500;
     res.status(status).json({ error: status === 500 ? "Eroare internă" : err.message });

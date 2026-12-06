@@ -150,8 +150,12 @@ export default function RoutinePage() {
                                             {item.productName}
                                         </Link>
                                         <div className={styles.stepMeta}>
-                                            <span>{item.category}</span>
-                                            <span>·</span>
+                                            {item.category_name && (
+                                                <>
+                                                    <span>{item.category_name}</span>
+                                                    <span>·</span>
+                                                </>
+                                            )}
                                             <span className={`badge badge-${item.targetArea.toLowerCase()}`}>
                                                 {item.targetArea}
                                             </span>

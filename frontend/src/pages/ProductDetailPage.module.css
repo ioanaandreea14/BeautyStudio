@@ -52,22 +52,59 @@
     font-weight: 600;
 }
 
-.wishPill {
-    padding: 5px 12px;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    background: var(--accent-soft);
-    color: var(--accent-dark);
-    font-size: 0.84rem;
-    font-weight: 600;
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
 }
 
-.routineSelect {
-    padding: 6px 10px;
+.editBtn {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.editBtn:hover {
+    background: var(--accent-dark);
+}
+
+.deleteBtn {
+    padding: 9px 18px;
+    border: 1px solid var(--danger);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--danger);
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: background 0.2s, color 0.2s;
+}
+
+.deleteBtn:hover {
+    background: var(--danger);
+    color: #ffffff;
+}
+
+.cancel {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px 14px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: var(--bg);
+    background: transparent;
     color: var(--text);
-    font-family: inherit;
-    font-size: 0.86rem;
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.cancel:hover {
+    background: var(--accent-soft);
 }
