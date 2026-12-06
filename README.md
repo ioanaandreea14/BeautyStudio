@@ -41,8 +41,8 @@ Then open the address printed in the terminal (http://localhost:5173).
 
 ## Stage 4: components
 The list is rendered from the data, through two components:
-- `TaskList` receives the whole array and renders one card per item
-- `TaskCard` receives a single item through props and displays it
+- `ProductList` receives the whole array and renders one card per item
+- `ProductCard` receives a single item through props and displays it
 
 ## Stage 5: local state and events
 The list lives in React state. Checking and deleting work from the page,
@@ -62,7 +62,7 @@ and every change (add, toggle, delete) goes to the API before it shows up
 in the list.
 
 ## Stage 8: routing and detail page
-Three pages behind React Router: the list, a detail page at `/tasks/:id`,
+Three pages behind React Router: the list, a detail page at `/products/:id`,
 and an about page, plus a 404 page. Component styles moved to CSS Modules.
 
 # Stage 9: own backend
@@ -183,5 +183,17 @@ cd frontend & npm ins
 | S8-R6 | `data-testid` attributes from tables 7.3 and 8.2; detail route `/products/:id` | [Layout.jsx](https://github.com/ioanaandreea14/BeautyStudio/blob/344323bcfb24bfe2ff29d1bdf339a364b1881a6e/frontend/src/components/Layout.jsx), [ProductCard.jsx](https://github.com/ioanaandreea14/BeautyStudio/blob/344323bcfb24bfe2ff29d1bdf339a364b1881a6e/frontend/src/components/ProductCard.jsx), [ProductDetailPage.jsx](https://github.com/ioanaandreea14/BeautyStudio/blob/344323bcfb24bfe2ff29d1bdf339a364b1881a6e/frontend/src/pages/ProductDetailPage.jsx), [NotFoundPage.jsx](https://github.com/ioanaandreea14/BeautyStudio/blob/344323bcfb24bfe2ff29d1bdf339a364b1881a6e/frontend/src/pages/NotFoundPage.jsx) | querySelector in the console            |
 | S8-R7 | README Stage 8 section + AI log                                                | [README.md](https://github.com/ioanaandreea14/BeautyStudio/blob/344323bcfb24bfe2ff29d1bdf339a364b1881a6e/README.md), [ai-log/etapa-08.md](https://github.com/ioanaandreea14/BeautyStudio/blob/344323bcfb24bfe2ff29d1bdf339a364b1881a6e/ai-log/etapa-08.md)                                                                                                                                                                                                                                                                                                                                                                   | read                                    |
 | S8-R8 | commit "Stage 8" pushed                                                        | [commit link](https://github.com/ioanaandreea14/BeautyStudio/commit/344323bcfb24bfe2ff29d1bdf339a364b1881a6e)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | commit history                          |
+
+### Stage 9 Checklist
+
+| ID    | Requirement                                        | Where (permalink)                                                                                                                                                                                                                                                                                   | How to check                  |
+|-------|----------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------|
+| S9-R1 | `npm run dev` in `backend/` starts the API on 3001 | [backend/package.json#L8-L9](https://github.com/ioanaandreea14/BeautyStudio/blob/34da9ebf7da5b70e356860580d94c9a9364d32ce/backend/package.json#L8-L9), [server.js#L1-L7](https://github.com/ioanaandreea14/BeautyStudio/blob/34da9ebf7da5b70e356860580d94c9a9364d32ce/backend/src/server.js#L1-L7)  | run it, open `/health`        |
+| S9-R2 | all five routes answer with the right codes        | [products.js#L135-L180](https://github.com/ioanaandreea14/BeautyStudio/blob/34da9ebf7da5b70e356860580d94c9a9364d32ce/backend/src/routes/products.js#L135-L180)                                                                                                                                      | curl commands from README     |
+| S9-R3 | invalid data returns 400 with a clear message      | [validation.js#L10-L87](https://github.com/ioanaandreea14/BeautyStudio/blob/34da9ebf7da5b70e356860580d94c9a9364d32ce/backend/src/validation.js#L10-L87)                                                                                                                                             | POST with empty `productName` |
+| S9-R4 | React app works with `json-server` removed         | [frontend/package.json](https://github.com/ioanaandreea14/BeautyStudio/blob/34da9ebf7da5b70e356860580d94c9a9364d32ce/frontend/package.json), [api.js#L1-L19](https://github.com/ioanaandreea14/BeautyStudio/blob/34da9ebf7da5b70e356860580d94c9a9364d32ce/frontend/src/api.js#L1-L19)               | stop everything but backend   |
+| S9-R5 | no CORS errors in the browser console              | [app.js#L8](https://github.com/ioanaandreea14/BeautyStudio/blob/34da9ebf7da5b70e356860580d94c9a9364d32ce/backend/src/app.js#L8)                                                                                                                                                                     | open console                  |
+| S9-R6 | README Stage 9 section + AI log                    | [README.md](https://github.com/ioanaandreea14/BeautyStudio/blob/34da9ebf7da5b70e356860580d94c9a9364d32ce/README.md), [ai-log/etapa-09.md](https://github.com/ioanaandreea14/BeautyStudio/blob/34da9ebf7da5b70e356860580d94c9a9364d32ce/ai-log/etapa-09.md)                                          | read                          |
+| S9-R7 | commit "Stage 9" pushed                            | [Commit link](https://github.com/ioanaandreea14/BeautyStudio/commit/e2439cd07e9613b06e456fed512ef39521decb47)                                                                                                                                                                                       | commit history                |
 
 
