@@ -11,9 +11,6 @@ export default function AboutPage() {
                 Haircare, Bodycare) and target area, toggle stock availability in real time,
                 and inspect full product details.
             </p>
-            <p>
-                <strong>Tech stack:</strong> React, Vite, React Router, CSS Modules, JSON Server.
-            </p>
         </section>
     );
 }

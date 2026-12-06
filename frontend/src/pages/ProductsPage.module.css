@@ -80,3 +80,37 @@
         font-size: 1.8rem;
     }
 }
+
+.filterBar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.filterTab {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.filterTab:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+.filterActive {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+.filterActive:hover {
+    background: var(--accent-dark);
+    color: #ffffff;
+}

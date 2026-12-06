@@ -1,8 +1,7 @@
-import React from 'react';
 import ProductCard from './ProductCard.jsx';
 import styles from './ProductList.module.css';
 
-export default function ProductList({ products, onToggleStock, onDeleteProduct }) {
+export default function ProductList({ products, onToggleStock, onToggleWishlist, onDeleteProduct }) {
     if (!products || products.length === 0) {
         return (
             <p className="empty" data-testid="empty">
@@ -18,6 +17,7 @@ export default function ProductList({ products, onToggleStock, onDeleteProduct }
                     key={product.id}
                     product={product}
                     onToggleStock={onToggleStock}
+                    onToggleWishlist={onToggleWishlist}
                     onDeleteProduct={onDeleteProduct}
                 />
             ))}

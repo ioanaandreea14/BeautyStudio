@@ -3,6 +3,8 @@ import {
     CATEGORIES,
     PRODUCT_NAME_MAX,
     PRODUCT_NAME_MIN,
+    ROUTINE_SLOTS,
+    ROUTINE_SLOT_LABELS,
     TARGET_AREAS,
 } from "../constants.js";
 import styles from "./ProductForm.module.css";
@@ -11,6 +13,8 @@ export default function ProductForm({ onAdd }) {
     const [productName, setProductName] = useState("");
     const [category, setCategory] = useState("Makeup");
     const [targetArea, setTargetArea] = useState("Face");
+    const [routineSlot, setRoutineSlot] = useState("None");
+    const [isWishlist, setIsWishlist] = useState(false);
     const [eroare, setEroare] = useState("");
     const [trimite, setTrimite] = useState(false);
 
@@ -42,12 +46,16 @@ export default function ProductForm({ onAdd }) {
                 productName: productName.trim(),
                 category,
                 targetArea,
-                inStock: true,
+                routineSlot,
+                isWishlist,
+                inStock: !isWishlist,
                 user: "Ioana",
             });
             setProductName("");
             setCategory("Makeup");
             setTargetArea("Face");
+            setRoutineSlot("None");
+            setIsWishlist(false);
         } catch (err) {
             setEroare(err.message);
         } finally {
@@ -105,6 +113,29 @@ export default function ProductForm({ onAdd }) {
                 </select>
             </label>
 
+            <label>
+                Routine slot
+                <select
+                    value={routineSlot}
+                    onChange={(e) => setRoutineSlot(e.target.value)}
+                >
+                    {ROUTINE_SLOTS.map((slot) => (
+                        <option key={slot} value={slot}>
+                            {ROUTINE_SLOT_LABELS[slot]}
+                        </option>
+                    ))}
+                </select>
+            </label>
+
+            <label className={styles.checkboxLabel}>
+                <input
+                    type="checkbox"
+                    checked={isWishlist}
+                    onChange={(e) => setIsWishlist(e.target.checked)}
+                />
+                <span>Add to Wishlist (not in stock yet)</span>
+            </label>
+
             {eroare && (
                 <p className="error" data-testid="form-error">
                     {eroare}
@@ -112,7 +143,7 @@ export default function ProductForm({ onAdd }) {
             )}
 
             <button type="submit" disabled={trimite} data-testid="form-submit">
-                {trimite ? "Saving..." : "Add product"}
+                {trimite ? "Saving..." : isWishlist ? "Add to wishlist" : "Add product"}
             </button>
         </form>
     );

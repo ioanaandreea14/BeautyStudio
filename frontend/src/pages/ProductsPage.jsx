@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import ProductList from '../components/ProductList.jsx';
 import ProductForm from '../components/ProductForm.jsx';
 import { createProduct, deleteProduct, fetchProducts, updateProduct } from '../api.js';
@@ -6,6 +6,7 @@ import styles from './ProductsPage.module.css';
 
 export default function ProductsPage() {
     const [products, setProducts] = useState([]);
+    const [filter, setFilter] = useState("all");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -45,8 +46,28 @@ export default function ProductsPage() {
         const product = products.find((p) => p.id === id);
         if (!product) return;
 
+        const nextInStock = !product.inStock;
+        const changes = {
+            inStock: nextInStock,
+            ...(nextInStock ? { isWishlist: false } : {}),
+        };
+
         try {
-            const updated = await updateProduct(id, { inStock: !product.inStock });
+            const updated = await updateProduct(id, changes);
+            setProducts((prevProducts) =>
+                prevProducts.map((p) => (p.id === id ? updated : p))
+            );
+        } catch (err) {
+            setError(err.message);
+        }
+    }
+
+    async function handleToggleWishlist(id) {
+        const product = products.find((p) => p.id === id);
+        if (!product) return;
+
+        try {
+            const updated = await updateProduct(id, { isWishlist: !product.isWishlist });
             setProducts((prevProducts) =>
                 prevProducts.map((p) => (p.id === id ? updated : p))
             );
@@ -67,6 +88,16 @@ export default function ProductsPage() {
     }
 
     const inStockCount = products.filter((product) => product.inStock).length;
+    const wishlistCount = products.filter((product) => product.isWishlist).length;
+    const restockCount = products.filter((product) => !product.inStock && !product.isWishlist).length;
+
+    const filteredProducts = products.filter((product) => {
+        if (filter === "inStock") return product.inStock;
+        if (filter === "restock") return !product.inStock && !product.isWishlist;
+        if (filter === "wishlist") return product.isWishlist;
+        return true;
+    });
+
 
     return (
         <div className={styles.grid}>
@@ -95,8 +126,39 @@ export default function ProductsPage() {
                         </p>
                     </div>
                     <span className={styles.collectionCount}>
-                        {String(products.length).padStart(2, "0")} ITEMS
+                        {String(filteredProducts.length).padStart(2, "0")} ITEMS
                     </span>
+                </div>
+
+                <div className={styles.filterBar} role="group" aria-label="Filter products">
+                    <button
+                        type="button"
+                        className={`${styles.filterTab} ${filter === "all" ? styles.filterActive : ""}`}
+                        onClick={() => setFilter("all")}
+                    >
+                        All ({products.length})
+                    </button>
+                    <button
+                        type="button"
+                        className={`${styles.filterTab} ${filter === "inStock" ? styles.filterActive : ""}`}
+                        onClick={() => setFilter("inStock")}
+                    >
+                        In stock ({inStockCount})
+                    </button>
+                    <button
+                        type="button"
+                        className={`${styles.filterTab} ${filter === "restock" ? styles.filterActive : ""}`}
+                        onClick={() => setFilter("restock")}
+                    >
+                        Restock ({restockCount})
+                    </button>
+                    <button
+                        type="button"
+                        className={`${styles.filterTab} ${filter === "wishlist" ? styles.filterActive : ""}`}
+                        onClick={() => setFilter("wishlist")}
+                    >
+                        ♥ Wishlist ({wishlistCount})
+                    </button>
                 </div>
 
                 {loading && (
@@ -113,8 +175,9 @@ export default function ProductsPage() {
 
                 {!loading && (
                     <ProductList
-                        products={products}
+                        products={filteredProducts}
                         onToggleStock={handleToggleStock}
+                        onToggleWishlist={handleToggleWishlist}
                         onDeleteProduct={handleDeleteProduct}
                     />
                 )}

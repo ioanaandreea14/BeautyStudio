@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { parseId, valideazaProduct } from "../validation.js";
+import { CATEGORIES, TARGET_AREAS, parseId, valideazaProduct } from "../validation.js";
 
 const router = Router();
 
@@ -9,6 +9,7 @@ let products = [
         id: 1,
         productName: "MAC Glow Play Blush",
         inStock: true,
+        isWishlist: false,
         targetArea: "Face",
         category: "Makeup",
         user: "Ioana",
@@ -17,6 +18,7 @@ let products = [
         id: 2,
         productName: "NYX Ultimate Shadow Palette",
         inStock: false,
+        isWishlist: false,
         targetArea: "Eyes",
         category: "Makeup",
         user: "Ioana",
@@ -25,6 +27,7 @@ let products = [
         id: 3,
         productName: "Kerastase Nutritive Mask",
         inStock: true,
+        isWishlist: false,
         targetArea: "Hair",
         category: "Haircare",
         user: "Ioana",
@@ -33,6 +36,7 @@ let products = [
         id: 4,
         productName: "CeraVe Foaming Cleanser",
         inStock: true,
+        isWishlist: false,
         targetArea: "Face",
         category: "Skincare",
         user: "Ioana",
@@ -41,6 +45,7 @@ let products = [
         id: 5,
         productName: "Sol de Janeiro Body Lotion",
         inStock: false,
+        isWishlist: true,
         targetArea: "Body",
         category: "Bodycare",
         user: "Ioana",
@@ -49,6 +54,7 @@ let products = [
         id: 6,
         productName: "Laneige Lip Sleeping Mask",
         inStock: true,
+        isWishlist: false,
         targetArea: "Face",
         category: "Makeup",
         user: "Ioana",
@@ -74,6 +80,57 @@ function gasesteIndex(req, res) {
     return index;
 }
 
+router.get("/stats", (req, res) => {
+    const total = products.length;
+    const inStock = products.filter((p) => p.inStock).length;
+    const outOfStock = total - inStock;
+    const wishlist = products.filter((p) => Boolean(p.isWishlist)).length;
+
+    const byCategory = CATEGORIES.map((category) => {
+        const count = products.filter((p) => p.category === category).length;
+        return {
+            category,
+            count,
+            percentage: total > 0 ? Math.round((count / total) * 100) : 0,
+        };
+    });
+
+    const byTargetArea = TARGET_AREAS.map((targetArea) => {
+        const count = products.filter((p) => p.targetArea === targetArea).length;
+        return {
+            targetArea,
+            count,
+            percentage: total > 0 ? Math.round((count / total) * 100) : 0,
+        };
+    });
+
+    const routineProducts = products.filter((p) => (p.routineSlot || "None") !== "None");
+    const routineInStock = routineProducts.filter((p) => p.inStock).length;
+    const missingFromRoutine = routineProducts.filter((p) => !p.inStock);
+
+    const routineBreakdown = {
+        AM: products.filter((p) => p.routineSlot === "AM" || p.routineSlot === "Both").length,
+        PM: products.filter((p) => p.routineSlot === "PM" || p.routineSlot === "Both").length,
+        Weekly: products.filter((p) => p.routineSlot === "Weekly").length,
+        totalAssigned: routineProducts.length,
+        inStock: routineInStock,
+        readinessPercentage:
+            routineProducts.length > 0
+                ? Math.round((routineInStock / routineProducts.length) * 100)
+                : 100,
+    };
+
+    res.json({
+        total,
+        inStock,
+        outOfStock,
+        wishlist,
+        byCategory,
+        byTargetArea,
+        routineBreakdown,
+        missingFromRoutine,
+    });
+});
 // GET /products
 router.get("/", (req, res) => {
     res.json(products);

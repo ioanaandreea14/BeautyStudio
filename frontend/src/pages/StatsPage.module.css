@@ -1,0 +1,232 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-bottom: 40px;
+}
+
+.header {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.kicker {
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.header h1 {
+    margin: 0;
+    font: 400 2.1rem Georgia, serif;
+}
+
+.subtitle {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.kpiGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.kpiCard {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px;
+}
+
+.kpiLabel {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.kpiValue {
+    color: var(--accent-dark);
+    font: 600 1.8rem Georgia, serif;
+}
+
+.successText {
+    color: var(--success);
+}
+
+.chartsGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+}
+
+@media (min-width: 750px) {
+    .chartsGrid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.donutWrapper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding-top: 8px;
+}
+
+.donutSvg {
+    width: 160px;
+    height: 160px;
+    flex-shrink: 0;
+}
+
+.donutTotal {
+    fill: var(--text);
+    font: 600 1.35rem Georgia, serif;
+}
+
+.donutSub {
+    fill: var(--muted);
+    font-size: 0.7rem;
+}
+
+.legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    flex: 1;
+    min-width: 170px;
+}
+
+.legendItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+}
+
+.dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.legendName {
+    flex: 1;
+    font-weight: 600;
+}
+
+.legendValue {
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.barChart {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.barRow {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.barHeader {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.barTrack {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    overflow: hidden;
+}
+
+.barFill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+}
+
+.routineSummary {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.routineSummary h3 {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+    color: var(--muted);
+}
+
+.routinePills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.82rem;
+}
+
+.routinePills span {
+    padding: 5px 11px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--bg);
+}
+
+.alertNote {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 0.86rem;
+}
+
+.alertList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.alertItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--accent-soft);
+}
+
+.alertItem a {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.alertItem a:hover {
+    text-decoration: underline;
+}
+
+.slotPill {
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--accent-dark);
+    font-size: 0.76rem;
+    font-weight: 600;
+}

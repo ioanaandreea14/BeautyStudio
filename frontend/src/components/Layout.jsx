@@ -32,6 +32,12 @@ export default function Layout() {
                         <NavLink to="/" end className={navClass}>
                             Products
                         </NavLink>
+                        <NavLink to="/rutina" className={navClass}>
+                            Routine
+                        </NavLink>
+                        <NavLink to="/statistici" className={navClass}>
+                            Analytics
+                        </NavLink>
                         <NavLink to="/despre" className={navClass}>
                             About
                         </NavLink>

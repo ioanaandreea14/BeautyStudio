@@ -1,6 +1,7 @@
 // Validare pe server: datele de la client nu sunt niciodată de încredere.
 export const CATEGORIES = ["Makeup", "Skincare", "Haircare", "Bodycare"];
 export const TARGET_AREAS = ["Face", "Eyes", "Hair", "Body"];
+export const ROUTINE_SLOTS = ["None", "AM", "PM", "Both", "Weekly"];
 
 const PRODUCT_NAME_MIN = 3;
 const PRODUCT_NAME_MAX = 80;
@@ -48,6 +49,26 @@ export function valideazaProduct(body, { partial = false } = {}) {
         }
     } else if (!partial) {
         date.inStock = true;
+    }
+
+    if (body.isWishlist !== undefined) {
+        if (typeof body.isWishlist !== "boolean") {
+            erori.push("isWishlist trebuie să fie true sau false");
+        } else {
+            date.isWishlist = body.isWishlist;
+        }
+    } else if (!partial) {
+        date.isWishlist = false;
+    }
+
+    if (body.routineSlot !== undefined) {
+        if (!ROUTINE_SLOTS.includes(body.routineSlot)) {
+            erori.push(`routineSlot trebuie să fie una din: ${ROUTINE_SLOTS.join(", ")}`);
+        } else {
+            date.routineSlot = body.routineSlot;
+        }
+    } else if (!partial) {
+        date.routineSlot = "None";
     }
 
     if (body.user !== undefined) {
