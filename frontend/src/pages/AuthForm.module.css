@@ -1,0 +1,98 @@
+.wrap {
+    max-width: 430px;
+    margin: 28px auto;
+}
+
+.kicker {
+    margin: 0 0 6px;
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.form input {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 400;
+    transition: border-color 0.2s;
+}
+
+.form input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.submitBtn {
+    margin-top: 4px;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 600;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.submitBtn:hover:not(:disabled) {
+    background: var(--accent-dark);
+}
+
+.submitBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.alt {
+    margin: 18px 0 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+}
+
+.alt a {
+    color: var(--accent-dark);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.alt a:hover {
+    text-decoration: underline;
+}
+
+.demo {
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.demo code {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+}

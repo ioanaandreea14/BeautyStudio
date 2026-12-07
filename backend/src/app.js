@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import productsRouter from "./routes/products.js";
 import categoriesRouter from "./routes/categories.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -12,7 +14,10 @@ app.get("/health", (req, res) => {
     res.json({ status: "ok" });
 });
 
-app.use("/products", productsRouter);
+app.use("/auth", authRouter);
+
+// Tot ce e sub /products cere un token valid
+app.use("/products", requireAuth, productsRouter);
 app.use("/categories", categoriesRouter);
 
 app.use((req, res) => {

@@ -81,6 +81,13 @@ task. Editing is done on the detail page.
 cp .env.example .env
 docker compose up -d
 
+## Stage 11: authentication
+Register and login with hashed passwords and JWT. Every task belongs to a
+user, and the user id always comes from the token, never from the request
+body. Demo accounts: ana@taskflow.local and bogdan@taskflow.local,
+password parola123.
+
+
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
@@ -92,7 +99,9 @@ docker compose up -d
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
+
 
 
 ## Stage 1 Checklist

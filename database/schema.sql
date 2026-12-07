@@ -1,4 +1,4 @@
--- Schema BeautyStudio, Etapa 10
+-- Schema BeautyStudio, Etapa 11
 -- Rulează automat la prima pornire a containerului de MariaDB
 -- (montat în /docker-entrypoint-initdb.d prin docker-compose.yml)
 
@@ -46,21 +46,23 @@ CREATE TABLE products (
 
 -- Date inițiale
 INSERT INTO categories (id, name)
-VALUES
-    (1, 'Makeup'),
-    (2, 'Skincare'),
-    (3, 'Haircare'),
-    (4, 'Bodycare');
+VALUES(1, 'Makeup'),
+      (2, 'Skincare'),
+      (3, 'Haircare'),
+      (4, 'Bodycare');
 
--- Etapa 10: utilizator demo; autentificarea vine în Etapa 11
+-- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
 INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Ioana', 'ioana@beautystudio.local', 'not-set-until-s11');
+VALUES
+    (1, 'Ioana', 'ioana@beautystudio.local', '$2b$10$UFdWtQlMCOjJyar1OIPZheiNqH04sB8136/o/qVm9Q8pt9IKF4AOy'),
+    (2, 'Elena', 'elena@beautystudio.local', '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
+-- Produse separate pe utilizatori pentru demonstrarea izolării datelor
 INSERT INTO products (user_id, category_id, product_name, in_stock, is_wishlist, routine_slot, target_area)
 VALUES
     (1, 1, 'MAC Glow Play Blush', TRUE, FALSE, 'AM', 'Face'),
-    (1, 1, 'NYX Ultimate Shadow Palette', FALSE, TRUE, 'None', 'Eyes'),
     (1, 3, 'Kerastase Nutritive Mask', TRUE, FALSE, 'Weekly', 'Hair'),
     (1, 2, 'CeraVe Foaming Cleanser', TRUE, FALSE, 'Both', 'Face'),
-    (1, 4, 'Sol de Janeiro Body Lotion', FALSE, TRUE, 'PM', 'Body'),
-    (1, 2, 'Laneige Lip Sleeping Mask', TRUE, FALSE, 'PM', 'Face');
+    (1, 2, 'Laneige Lip Sleeping Mask', TRUE, FALSE, 'PM', 'Face'),
+    (2, 1, 'NYX Ultimate Shadow Palette', FALSE, TRUE, 'None', 'Eyes'),
+    (2, 4, 'Sol de Janeiro Body Lotion', FALSE, TRUE, 'PM', 'Body');
